@@ -205,6 +205,29 @@ export function initDrawing({
     });
 
     // 12. 그림판 초기화
-    clearResult();
-    redraw();
+clearResult();
+redraw();
+
+// 13. 외부에서 그림판 초기화
+return {
+
+    reset() {
+
+        if (
+            isSubmitting ||
+            activePointer !== null ||
+            dialog.open
+        ) {
+            return;
+        }
+
+        strokes.length = 0;
+
+        clearResult();
+
+        redraw();
+    }
+};
+
+
 }

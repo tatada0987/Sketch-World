@@ -278,3 +278,50 @@ canvas {
     opacity: 0.5;
     cursor: not-allowed;
 }
+/* 클리어 화면 버튼 배치 */
+.clear-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* 다음 스테이지 버튼 */
+#next-stage {
+    padding: 14px 30px;
+
+    border: none;
+    border-radius: 8px;
+
+    background-color: #ffd966;
+    color: #222;
+
+    font-size: 17px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+#next-stage:hover {
+    background-color: #ffe9a3;
+}
+
+#next-stage[hidden] {
+    display: none;
+}
+
+/* 처음부터 다시 시작 버튼 */
+#restart-game {
+    background-color: #35465a;
+    color: white;
+}
+
+#restart-game:hover {
+    background-color: #465d76;
+}
+
+/* 스테이지 제목 */
+#stage-title {
+    color: #ffd966;
+    font-weight: bold;
+    font-size: 18px;
+}

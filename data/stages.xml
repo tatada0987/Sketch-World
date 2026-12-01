@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<stages>
+
+    <stage id="1" type="river">
+
+        <name>The Broken Path</name>
+        <requiredObject>bridge</requiredObject>
+
+        <objective>강을 건너 탈출구에 도달하세요.</objective>
+        <hint>강을 건널 방법을 찾아보세요.</hint>
+
+        <start x="-7" z="0" />
+        <goal x="7" z="0" />
+
+        <obstacles>
+            <obstacle x="-6" z="-5" width="4" depth="1" />
+            <obstacle x="6" z="4" width="4" depth="1" />
+        </obstacles>
+
+    </stage>
+
+
+    <stage id="2" type="cave">
+
+        <name>Dark Cave</name>
+        <requiredObject>flashlight</requiredObject>
+
+        <objective>동굴을 밝히고 출구를 찾으세요.</objective>
+        <hint>어둠을 밝힐 수 있는 물체가 필요합니다.</hint>
+
+        <start x="-7" z="0" />
+        <goal x="7" z="0" />
+
+        <obstacles>
+            <obstacle x="-5" z="-4" width="3" depth="2" />
+            <obstacle x="5" z="4" width="3" depth="2" />
+        </obstacles>
+
+    </stage>
+
+
+    <stage id="3" type="gate">
+
+        <name>Locked Gate</name>
+        <requiredObject>key</requiredObject>
+
+        <objective>잠긴 문을 열고 탈출하세요.</objective>
+        <hint>문을 열 수 있는 물체를 그려보세요.</hint>
+
+        <start x="-7" z="0" />
+        <goal x="7" z="0" />
+
+        <obstacles>
+            <obstacle x="-6" z="-5" width="3" depth="1" />
+            <obstacle x="6" z="5" width="3" depth="1" />
+        </obstacles>
+
+    </stage>
+
+</stages>

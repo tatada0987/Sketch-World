@@ -15,14 +15,16 @@
     <div id="game-container"></div>
 
     <!-- 게임 정보 UI -->
-    <div id="game-ui">
+<div id="game-ui">
 
     <h1>Sketch World</h1>
 
-    <p>Stage 1 - The Broken Path</p>
+    <p id="stage-title">
+        스테이지 불러오는 중...
+    </p>
 
     <p id="quest-text">
-        목표: 강을 건너 탈출구에 도달하세요.
+        목표 확인 중...
     </p>
 
     <p>이동: WASD</p>
@@ -30,7 +32,7 @@
     <p>그림판: E</p>
 
     <p id="game-status">
-        다리를 만들 방법을 찾아보세요.
+        게임 데이터를 불러오고 있습니다.
     </p>
 
 </div>
@@ -87,18 +89,20 @@
 
     <div class="clear-panel">
 
-        <h1>STAGE CLEAR!</h1>
+        <h1 id="clear-heading">
+            STAGE CLEAR!
+        </h1>
 
-        <h2>The Broken Path</h2>
+        <h2 id="clear-stage-name"></h2>
 
-        <p>
-            AI의 도움으로 첫 번째 퍼즐을 해결했습니다!
+        <p id="clear-description">
+            퍼즐 해결 완료!
         </p>
 
         <div class="clear-record">
 
             <p id="clear-time">
-                플레이 시간: 0초
+                스테이지 플레이 시간: 0초
             </p>
 
             <p id="clear-attempts">
@@ -107,9 +111,17 @@
 
         </div>
 
-        <button id="restart-game">
-            다시 시작
-        </button>
+        <div class="clear-buttons">
+
+            <button id="next-stage" hidden>
+                다음 스테이지
+            </button>
+
+            <button id="restart-game">
+                처음부터 다시 시작
+            </button>
+
+        </div>
 
     </div>
 

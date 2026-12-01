@@ -1,88 +1,79 @@
-// 게임 상태 종류
+// 게임 진행 상태
 export const GamePhase = Object.freeze({
 
-    WAITING_FOR_BRIDGE: "waiting_for_bridge",
+    WAITING_FOR_OBJECT: "waiting_for_object",
 
-    BRIDGE_CREATED: "bridge_created",
+    PUZZLE_SOLVED: "puzzle_solved",
 
     CLEARED: "cleared"
 });
 
 
-// 게임 상태 관리 클래스
+// 게임 상태 관리
 export class GameState {
 
-    constructor() {
+    constructor(stageId = 1) {
 
-        this.stage = 1;
+        this.stage = stageId;
 
         this.phase =
-            GamePhase.WAITING_FOR_BRIDGE;
+            GamePhase.WAITING_FOR_OBJECT;
 
         this.attempts = 0;
     }
 
-    // 그림 제출 횟수 증가
+    // 그림 제출 횟수 기록
     recordAttempt() {
 
         this.attempts++;
     }
 
-    // 다리 생성 여부 변경
-    markBridgeCreated() {
+    // 퍼즐 해결 상태로 변경
+    markSolved() {
 
         if (
             this.phase ===
-            GamePhase.WAITING_FOR_BRIDGE
+            GamePhase.WAITING_FOR_OBJECT
         ) {
 
             this.phase =
-                GamePhase.BRIDGE_CREATED;
+                GamePhase.PUZZLE_SOLVED;
         }
     }
 
-    // 다리 생성 여부 확인
-    hasBridge() {
+    // 퍼즐 해결 여부
+    isSolved() {
 
         return (
-            this.phase ===
-                GamePhase.BRIDGE_CREATED ||
-
-            this.phase ===
-                GamePhase.CLEARED
+            this.phase === GamePhase.PUZZLE_SOLVED ||
+            this.phase === GamePhase.CLEARED
         );
     }
 
-    // 게임 클리어 여부 확인
+    // 스테이지 클리어 여부
     isCleared() {
 
         return this.phase ===
             GamePhase.CLEARED;
     }
 
-    // 목표 지점 도착 판정
+    // 목표 지점 도착 검사
     checkGoal(player, goal) {
 
-        // 다리를 생성하지 않았다면
-        // 클리어할 수 없음
         if (
             this.phase !==
-            GamePhase.BRIDGE_CREATED
+            GamePhase.PUZZLE_SOLVED
         ) {
             return false;
         }
 
-        const dx =
-            player.position.x - goal.position.x;
-
-        const dz =
-            player.position.z - goal.position.z;
-
         const distance = Math.hypot(
-            dx, dz
+
+            player.position.x - goal.position.x,
+
+            player.position.z - goal.position.z
         );
 
-        // 목표 지점 반경 0.8 이내 접근
         if (distance <= 0.8) {
 
             this.phase = GamePhase.CLEARED;

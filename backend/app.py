@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from flask import send_file
+
 from flask import (
     Flask,
     request,
@@ -125,6 +127,14 @@ def too_large(error):
 
     }), 413
 
+# XML 스테이지 데이터 제공
+@app.get("/stages.xml")
+def get_stages():
+
+    return send_file(
+        BASE_DIR / "data" / "stages.xml",
+        mimetype="application/xml"
+    )
 
 # 7. 서버 실행
 if __name__ == "__main__":

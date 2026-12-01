@@ -113,3 +113,111 @@ export function createBridge(scene, map) {
 
     return bridge;
 }
+// 손전등 생성
+export function createFlashlight(scene) {
+
+    const flashlight = new THREE.Group();
+
+    flashlight.name = "Flashlight";
+
+    // 손전등 몸체
+    const body = new THREE.Mesh(
+
+        new THREE.CylinderGeometry(
+            0.12, 0.12, 0.5, 16
+        ),
+
+        new THREE.MeshStandardMaterial({
+            color: 0x555555
+        })
+    );
+
+    body.rotation.z = Math.PI / 2;
+
+    flashlight.add(body);
+
+    // 손전등 머리
+    const head = new THREE.Mesh(
+
+        new THREE.CylinderGeometry(
+            0.19, 0.12, 0.2, 16
+        ),
+
+        new THREE.MeshStandardMaterial({
+            color: 0xffcc00
+        })
+    );
+
+    head.rotation.z = -Math.PI / 2;
+    head.position.x = 0.3;
+
+    flashlight.add(head);
+
+    // 주변을 밝히는 조명
+    const light = new THREE.PointLight(
+        0xffedba,
+        24,
+        12,
+        2
+    );
+
+    light.position.set(0.45, 0.3, 0);
+
+    flashlight.add(light);
+
+    scene.add(flashlight);
+
+    return flashlight;
+}
+// 열쇠 생성
+export function createKey(scene) {
+
+    const key = new THREE.Group();
+
+    key.name = "Key";
+
+    // 열쇠 손잡이
+    const ring = new THREE.Mesh(
+
+        new THREE.TorusGeometry(
+            0.22, 0.055, 8, 24
+        ),
+
+        new THREE.MeshStandardMaterial({
+            color: 0xffd700,
+            metalness: 0.6,
+            roughness: 0.3
+        })
+    );
+
+    key.add(ring);
+
+    // 열쇠 몸체
+    const shaft = createBox(
+        0.55, 0.1, 0.1,
+        0xffd700,
+        0.48, 0, 0
+    );
+
+    key.add(shaft);
+
+    // 열쇠 이빨
+    const tooth1 = createBox(
+        0.1, 0.2, 0.1,
+        0xffd700,
+        0.65, -0.12, 0
+    );
+
+    const tooth2 = createBox(
+        0.1, 0.15, 0.1,
+        0xffd700,
+        0.48, -0.1, 0
+    );
+
+    key.add(tooth1);
+    key.add(tooth2);
+
+    scene.add(key);
+
+    return key;
+}
