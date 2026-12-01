@@ -128,14 +128,21 @@ function createRiverMap(map) {
     map.riverMiddle = riverMiddle;
 
     // 강물 장식
-    for (let z = -9; z < 10; z += 2) {
+for (let z = -9; z < 10; z += 2) {
 
-        createBox(
-            root, 2.5, 0.02, 0.06,
-            0x8bd3ff,
-            0, -0.18, z
-        );
-    }
+    const wave = createBox(
+
+        root,
+
+        2.5, 0.02, 0.06,
+
+        0x8bd3ff,
+
+        0, -0.18, z
+    );
+
+    map.waves.push(wave);
+}
 }
 
 
@@ -245,6 +252,8 @@ export function createMap(scene, stage) {
 
         colliders: [],
 
+        waves: [],
+
         riverMiddle: null,
 
         puzzleMesh: null,
@@ -281,7 +290,42 @@ export function createMap(scene, stage) {
         default:
             throw new Error('지원하지 않는 맵입니다.');
     }
+    // 외곽 장식용 지형
+for (const z of [-11, 11]) {
 
+    if (stage.type === 'river') {
+
+        for (const x of [-6, 6]) {
+
+            createBox(
+                root, 8, 1, 2,
+                0x79b85a,
+                x, -0.5, z
+            );
+        }
+
+    } else {
+
+        createBox(
+            root, 20, 1, 2,
+
+            stage.type === 'cave'
+                ? 0x454750
+                : 0x999e96,
+
+            0, -0.5, z
+        );
+    }
+}
+
+if (stage.type === 'river') {
+
+    createBox(
+        root, 2, 1, 20,
+        0x79b85a,
+        -11, -0.5, 0
+    );
+}
     // XML에 작성된 장애물 생성
     for (const obstacle of stage.obstacles) {
 
@@ -316,7 +360,10 @@ export function createMap(scene, stage) {
 
 
 // 8. 퍼즐 충돌 영역 제거
-function removePuzzleCollider(map) {
+function removePuzzleCollider(
+    map,
+    hideMesh = true
+) {
 
     const index = map.colliders.indexOf(
         map.puzzleCollider
@@ -328,7 +375,8 @@ function removePuzzleCollider(map) {
 
     map.colliders.splice(index, 1);
 
-    if (map.puzzleMesh) {
+    if (map.puzzleMesh && hideMesh) {
+
         map.puzzleMesh.visible = false;
     }
 
@@ -365,17 +413,18 @@ export function solvePuzzle(map) {
             return true;
 
         // 열쇠 생성 및 문 열기
-        case "gate":
+        // 열쇠 생성 및 문 열기
+case "gate":
 
-            if (!removePuzzleCollider(map)) {
-                return false;
-            }
+    if (!removePuzzleCollider(map, false)) {
+        return false;
+    }
 
-            map.item = createKey(
-                map.root
-            );
+    map.item = createKey(
+        map.root
+    );
 
-            return true;
+    return true;
 
         default:
             return false;

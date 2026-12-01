@@ -15,24 +15,42 @@
     <div id="game-container"></div>
 
     <!-- 게임 정보 UI -->
-<div id="game-ui">
+<div id="game-ui" hidden>
 
-    <h1>Sketch World</h1>
+    <h1>SKETCH WORLD</h1>
 
     <p id="stage-title">
-        스테이지 불러오는 중...
+        Stage 1
     </p>
+
+    <div id="stage-progress"></div>
 
     <p id="quest-text">
         목표 확인 중...
     </p>
 
-    <p>이동: WASD</p>
-
-    <p>그림판: E</p>
-
     <p id="game-status">
-        게임 데이터를 불러오고 있습니다.
+        필요한 물체를 그려보세요.
+    </p>
+
+    <div class="game-controls">
+
+        <button id="open-sketch" type="button">
+            그림 그리기 (E)
+        </button>
+
+        <button id="pause-game" type="button">
+            일시정지 (ESC)
+        </button>
+
+        <button id="sound-toggle" type="button">
+            사운드 ON
+        </button>
+
+    </div>
+
+    <p class="control-guide">
+        WASD 이동 · E 그림판 · ESC 일시정지
     </p>
 
 </div>
@@ -85,9 +103,14 @@
 
     </dialog>
     <!-- 스테이지 클리어 화면 -->
-<div id="clear-screen" hidden>
+<!-- 스테이지 및 게임 클리어 -->
+<div id="clear-screen"
+     class="game-overlay"
+     hidden>
 
     <div class="clear-panel">
+
+        <p class="eyebrow">SKETCH WORLD</p>
 
         <h1 id="clear-heading">
             STAGE CLEAR!
@@ -95,19 +118,19 @@
 
         <h2 id="clear-stage-name"></h2>
 
-        <p id="clear-description">
-            퍼즐 해결 완료!
-        </p>
+        <p id="clear-description"></p>
 
         <div class="clear-record">
 
-            <p id="clear-time">
-                스테이지 플레이 시간: 0초
-            </p>
+            <p id="clear-time"></p>
 
-            <p id="clear-attempts">
-                그림 제출 횟수: 0회
-            </p>
+            <p id="clear-attempts"></p>
+
+            <hr>
+
+            <p id="total-time"></p>
+
+            <p id="total-attempts"></p>
 
         </div>
 
@@ -122,6 +145,84 @@
             </button>
 
         </div>
+
+    </div>
+
+</div>
+
+</div>
+<!-- 메인 타이틀 -->
+<div id="title-screen" class="game-overlay">
+
+    <div class="title-panel">
+
+        <p class="eyebrow">
+            AN AI PUZZLE ADVENTURE
+        </p>
+
+        <h1 class="game-logo">
+            SKETCH
+            <span>WORLD</span>
+        </h1>
+
+        <p class="game-subtitle">
+            당신의 그림이 세상을 바꿉니다.
+        </p>
+
+        <p class="game-description">
+            그림을 그리고, AI가 인식한 물체를
+            이용해 세 가지 퍼즐을 해결하세요.
+        </p>
+
+        <button id="start-game" disabled>
+            GAME START
+        </button>
+
+        <div class="title-controls">
+
+            <p>W A S D — 이동</p>
+
+            <p>E — 그림 그리기</p>
+
+            <p>ESC — 일시정지</p>
+
+        </div>
+
+        <p id="title-status" role="status">
+            게임 데이터를 불러오고 있습니다...
+        </p>
+
+        <p class="game-credit">
+            Powered by Three.js &amp; TensorFlow
+        </p>
+
+    </div>
+
+</div>
+<!-- 일시정지 화면 -->
+<div id="pause-screen"
+     class="game-overlay"
+     hidden>
+
+    <div class="menu-panel">
+
+        <p class="eyebrow">SKETCH WORLD</p>
+
+        <h1>PAUSED</h1>
+
+        <p>게임이 일시정지되었습니다.</p>
+
+        <button id="resume-game">
+            계속하기
+        </button>
+
+        <button id="restart-stage">
+            현재 스테이지 다시 시작
+        </button>
+
+        <button id="return-title">
+            메인 타이틀
+        </button>
 
     </div>
 
