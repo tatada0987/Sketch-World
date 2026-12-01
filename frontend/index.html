@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Sketch World</title>
 
@@ -10,13 +11,66 @@
 </head>
 <body>
 
+    <!-- 3D 게임 화면 -->
     <div id="game-container"></div>
 
+    <!-- 게임 정보 UI -->
     <div id="game-ui">
         <h1>Sketch World</h1>
-        <p>Stage 1 - The Beginning</p>
-        <p>AI Sketch Puzzle Game</p>
+        <p>Stage 1 - The Broken Path</p>
+        <p>목표: 강을 건너 탈출구에 도달하세요.</p>
+        <p>이동: WASD</p>
+        <p>그림판: E</p>
+        <p>다리를 만들 방법을 찾아보세요.</p>
     </div>
+
+    <!-- 그림판 열기 버튼 -->
+    <button id="open-sketch">
+        그림 그리기 (E)
+    </button>
+
+    <!-- 그림판 UI -->
+    <dialog id="sketch-dialog">
+
+        <div class="sketch-header">
+            <h2>Sketch Pad</h2>
+            <button id="close-sketch">✕</button>
+        </div>
+
+        <p>필요한 물체를 자유롭게 그려보세요.</p>
+
+        <!-- 그림을 그리는 영역 -->
+        <canvas
+            id="sketch-canvas"
+            width="280"
+            height="280">
+        </canvas>
+
+        <!-- 그림판 조작 버튼 -->
+        <div class="sketch-buttons">
+            <button id="clear-sketch">지우기</button>
+            <button id="undo-sketch">실행 취소</button>
+            <button id="submit-sketch">그림 제출</button>
+        </div>
+
+        <!-- 이미지 변환 결과 -->
+        <p id="sketch-message">
+            그림을 그려주세요.
+        </p>
+
+        <div id="sketch-result" hidden>
+            <h3>이미지 변환 결과</h3>
+
+            <img id="sketch-preview"
+                 alt="그림 미리보기">
+
+            <a id="download-sketch"
+               download="sketch.png">
+                PNG 이미지 저장
+            </a>
+        </div>
+
+    </dialog>
 
     <script type="module" src="./main.js"></script>
 

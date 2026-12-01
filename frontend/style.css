@@ -43,3 +43,142 @@ canvas {
     margin-bottom: 5px;
     font-size: 15px;
 }
+/* 그림판 열기 버튼 */
+#open-sketch {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+
+    padding: 15px 25px;
+
+    border: none;
+    border-radius: 10px;
+
+    background-color: #ffcc00;
+    color: #222;
+
+    font-size: 17px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+#open-sketch:hover {
+    background-color: #ffe066;
+}
+
+/* 그림판 전체 UI */
+#sketch-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+
+    width: min(380px, calc(100% - 32px));
+    max-height: calc(100vh - 32px);
+
+    padding: 20px;
+
+    background-color: #ffffff;
+    color: #222;
+
+    border: none;
+    border-radius: 15px;
+
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.4);
+
+    text-align: center;
+    overflow-y: auto;
+}
+
+/* 그림판 뒤쪽 게임 화면 */
+#sketch-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.65);
+}
+
+/* 그림판 제목 영역 */
+.sketch-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 15px;
+}
+
+#sketch-dialog p {
+    margin: 10px 0;
+    font-size: 14px;
+}
+
+/* 그림 입력 영역 */
+#sketch-canvas {
+    display: block;
+
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+
+    margin: 20px auto;
+
+    background-color: white;
+    outline: 2px solid #aaaaaa;
+
+    border-radius: 5px;
+
+    cursor: crosshair;
+    touch-action: none;
+}
+
+/* 버튼 배치 */
+.sketch-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+#sketch-dialog button {
+    padding: 10px 12px;
+
+    border: none;
+    border-radius: 6px;
+
+    background-color: #e5e7eb;
+
+    cursor: pointer;
+}
+
+#sketch-dialog button:hover {
+    background-color: #d1d5db;
+}
+
+/* 그림 제출 버튼 */
+#sketch-dialog #submit-sketch {
+    background-color: #3478c4;
+    color: white;
+}
+
+#sketch-dialog #submit-sketch:hover {
+    background-color: #2563a6;
+}
+
+/* 상태 메시지 */
+#sketch-message {
+    color: #3478c4;
+    font-weight: bold;
+}
+
+/* 이미지 미리보기 */
+#sketch-preview {
+    display: block;
+
+    width: 112px;
+    height: 112px;
+
+    margin: 10px auto;
+
+    border: 1px solid #aaaaaa;
+}
+
+#download-sketch {
+    color: #3478c4;
+    font-size: 14px;
+}
