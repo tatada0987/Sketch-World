@@ -20,6 +20,10 @@ import {
     initDrawing
 } from './drawing.js';
 
+import { 
+    predictSketch 
+} from './api.js';
+
 // 1. Scene 생성
 const scene = new THREE.Scene();
 
@@ -75,6 +79,9 @@ const clock = new THREE.Clock();
 let latestSketch = null;
 
 // 9. 그림판 시스템 초기화
+// 최근 제출한 이미지 데이터는
+// 기존 latestSketch 변수를 사용
+
 initDrawing({
 
     // 그림판을 열었을 때
@@ -93,20 +100,33 @@ initDrawing({
         console.log('그림판 닫힘');
     },
 
-    // 그림을 제출했을 때
-    onSubmit: (imageData) => {
+    // 그림 제출 시 AI 모델 호출
+    onSubmit: async (imageData) => {
 
         latestSketch = imageData;
 
-        console.log('PNG 이미지 변환 완료');
+        console.log('AI 이미지 인식 요청');
 
-        console.log(
-            '이미지 데이터 길이:',
-            latestSketch.length
+        // Flask 서버에서 인식 결과 받기
+        const result = await predictSketch(
+            imageData
         );
 
-        // 추후 Flask 서버에 이미지 전송
-        // 추후 AI 인식 결과에 따른 물체 생성
+        console.log('AI 인식 결과:', result);
+
+        console.log(
+            '예측 물체:',
+            result.label
+        );
+
+        console.log(
+            '신뢰도:',
+            result.confidence
+        );
+
+        // 다음 단계에서 물체 생성 기능 추가
+
+        return result;
     }
 });
 

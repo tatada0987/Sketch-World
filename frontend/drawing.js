@@ -47,6 +47,8 @@ export function initDrawing({
 
     let activePointer = null;
 
+    let isSubmitting = false;
+
     // 3. 이미지 변환 결과 초기화
     function clearResult() {
 
@@ -161,7 +163,14 @@ export function initDrawing({
 
         dialog.close();
     }
+    // AI 분석 중 ESC 키로 그림판 닫기 방지
+    dialog.addEventListener('cancel', (event) => {
 
+    if (isSubmitting) {
+
+        event.preventDefault();
+    }
+    });
     dialog.addEventListener('close', () => {
 
         const pointerId = activePointer;
@@ -179,7 +188,9 @@ export function initDrawing({
 
     // 8. 그림 그리기 시작
     canvas.addEventListener('pointerdown', (event) => {
-
+        if (isSubmitting) {
+            return;
+        }   
         if (
             event.button !== 0 ||
             activePointer !== null
@@ -241,17 +252,115 @@ export function initDrawing({
     );
 
     // 11. 그림 전체 지우기
-    clearButton.addEventListener('click', () => {
+    // 13. 그림 제출 및 AI 인식
+submitButton.addEventListener('click', async () => {
 
-        if (activePointer !== null) {
-            return;
+    // 그림 작성 중이거나 분석 중이면 종료
+    if (
+        activePointer !== null ||
+        isSubmitting
+    ) {
+        return;
+    }
+
+    // 빈 그림 제출 방지
+    if (strokes.length === 0) {
+
+        message.textContent =
+            '먼저 그림을 그려주세요!';
+
+        return;
+    }
+
+    // PNG 이미지 변환
+    const imageData = canvas.toDataURL(
+        'image/png'
+    );
+
+    // 기존 미리보기 및 저장 기능 유지
+    preview.src = imageData;
+
+    download.href = imageData;
+
+    result.hidden = false;
+
+    // AI 분석 시작
+    isSubmitting = true;
+
+    submitButton.disabled = true;
+    clearButton.disabled = true;
+    undoButton.disabled = true;
+    closeButton.disabled = true;
+
+    message.style.color = '#3478c4';
+
+    message.textContent =
+        'AI가 그림을 분석하고 있습니다...';
+
+    try {
+
+        // main.js를 통해 Flask 서버에 요청
+        const prediction = await onSubmit(
+            imageData
+        );
+
+        // 영어 클래스 이름을 한글로 변환
+        const koreanNames = {
+
+            bridge: '다리',
+
+            flashlight: '손전등',
+
+            key: '열쇠'
+        };
+
+        const label =
+            koreanNames[prediction.label] ||
+            prediction.label;
+
+        const confidence = (
+            prediction.confidence * 100
+        ).toFixed(2);
+
+        // AI 인식 성공
+        if (prediction.accepted) {
+
+            message.style.color = '#16a34a';
+
+            message.textContent =
+                `인식 성공: ${label} (${confidence}%)`;
+
+        } else {
+
+            // 인식값이 기준보다 낮은 경우
+            message.style.color = '#e67e22';
+
+            message.textContent =
+                `인식 실패: ${label} (${confidence}%) - 다시 그려주세요.`;
         }
 
-        strokes.length = 0;
+    } catch (error) {
 
-        clearResult();
-        redraw();
-    });
+        // 서버 및 AI 모델 오류 처리
+        message.style.color = '#dc2626';
+
+        message.textContent =
+            error.message ||
+            '이미지 인식 중 오류가 발생했습니다.';
+
+        console.error(error);
+
+    } finally {
+
+        // 분석 완료 후 버튼 다시 활성화
+        isSubmitting = false;
+
+        submitButton.disabled = false;
+        clearButton.disabled = false;
+        undoButton.disabled = false;
+        closeButton.disabled = false;
+    }
+});
 
     // 12. 실행 취소
     undoButton.addEventListener('click', () => {
@@ -267,39 +376,115 @@ export function initDrawing({
     });
 
     // 13. 그림 제출 및 PNG 변환
-    submitButton.addEventListener('click', () => {
+    // 13. 그림 제출 및 AI 인식
+submitButton.addEventListener('click', async () => {
 
-        if (activePointer !== null) {
-            return;
-        }
+    // 그림 작성 중이거나 분석 중이면 종료
+    if (
+        activePointer !== null ||
+        isSubmitting
+    ) {
+        return;
+    }
 
-        if (strokes.length === 0) {
-
-            message.textContent =
-                '먼저 그림을 그려주세요!';
-
-            return;
-        }
-
-        // Canvas를 PNG 이미지로 변환
-        const imageData = canvas.toDataURL(
-            'image/png'
-        );
-
-        // 이미지 미리보기
-        preview.src = imageData;
-
-        // 이미지 다운로드 연결
-        download.href = imageData;
-
-        result.hidden = false;
+    // 빈 그림 제출 방지
+    if (strokes.length === 0) {
 
         message.textContent =
-            '이미지 변환 완료! AI 연결 예정';
+            '먼저 그림을 그려주세요!';
 
-        // main.js에 이미지 데이터 전달
-        onSubmit?.(imageData);
-    });
+        return;
+    }
+
+    // PNG 이미지 변환
+    const imageData = canvas.toDataURL(
+        'image/png'
+    );
+
+    // 기존 미리보기 및 저장 기능 유지
+    preview.src = imageData;
+
+    download.href = imageData;
+
+    result.hidden = false;
+
+    // AI 분석 시작
+    isSubmitting = true;
+
+    submitButton.disabled = true;
+    clearButton.disabled = true;
+    undoButton.disabled = true;
+    closeButton.disabled = true;
+
+    message.style.color = '#3478c4';
+
+    message.textContent =
+        'AI가 그림을 분석하고 있습니다...';
+
+    try {
+
+        // main.js를 통해 Flask 서버에 요청
+        const prediction = await onSubmit(
+            imageData
+        );
+
+        // 영어 클래스 이름을 한글로 변환
+        const koreanNames = {
+
+            bridge: '다리',
+
+            flashlight: '손전등',
+
+            key: '열쇠'
+        };
+
+        const label =
+            koreanNames[prediction.label] ||
+            prediction.label;
+
+        const confidence = (
+            prediction.confidence * 100
+        ).toFixed(2);
+
+        // AI 인식 성공
+        if (prediction.accepted) {
+
+            message.style.color = '#16a34a';
+
+            message.textContent =
+                `인식 성공: ${label} (${confidence}%)`;
+
+        } else {
+
+            // 인식값이 기준보다 낮은 경우
+            message.style.color = '#e67e22';
+
+            message.textContent =
+                `인식 실패: ${label} (${confidence}%) - 다시 그려주세요.`;
+        }
+
+    } catch (error) {
+
+        // 서버 및 AI 모델 오류 처리
+        message.style.color = '#dc2626';
+
+        message.textContent =
+            error.message ||
+            '이미지 인식 중 오류가 발생했습니다.';
+
+        console.error(error);
+
+    } finally {
+
+        // 분석 완료 후 버튼 다시 활성화
+        isSubmitting = false;
+
+        submitButton.disabled = false;
+        clearButton.disabled = false;
+        undoButton.disabled = false;
+        closeButton.disabled = false;
+    }
+});
 
     // 14. 그림판 버튼 연결
     openButton.addEventListener(

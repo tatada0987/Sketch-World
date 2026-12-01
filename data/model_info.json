@@ -1,0 +1,45 @@
+{
+    "selected_model": "CNN",
+    "classes": [
+        "bridge",
+        "flashlight",
+        "key"
+    ],
+    "input_shape": [
+        28,
+        28,
+        1
+    ],
+    "confidence_threshold": 0.75,
+    "tensorflow_version": "2.21.0",
+    "validation_results": {
+        "MLP": {
+            "accuracy": 0.8733333349227905,
+            "loss": 0.37789997458457947
+        },
+        "CNN": {
+            "accuracy": 0.9411110877990723,
+            "loss": 0.1910383254289627
+        }
+    },
+    "comparison": [
+        {
+            "Model": "MLP",
+            "Validation Accuracy": 0.8733333349227905,
+            "Test Accuracy": 0.8566666841506958,
+            "Test Loss": 0.3858162760734558,
+            "Parameters": 108931,
+            "Epochs": 9,
+            "Training Time (s)": 6.17
+        },
+        {
+            "Model": "CNN",
+            "Validation Accuracy": 0.9411110877990723,
+            "Test Accuracy": 0.9266666769981384,
+            "Test Loss": 0.2619953155517578,
+            "Parameters": 119299,
+            "Epochs": 14,
+            "Training Time (s)": 119.1
+        }
+    ]
+}
