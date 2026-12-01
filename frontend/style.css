@@ -182,3 +182,99 @@ canvas {
     color: #3478c4;
     font-size: 14px;
 }
+
+/* 게임 진행 상태 메시지 */
+#game-status {
+    color: #ffd966;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+/* 스테이지 클리어 화면 */
+#clear-screen {
+    position: fixed;
+    inset: 0;
+
+    z-index: 100;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: rgba(0, 0, 0, 0.8);
+}
+
+/* 숨겨진 상태에서는 표시하지 않음 */
+#clear-screen[hidden] {
+    display: none;
+}
+
+/* 클리어 결과 패널 */
+.clear-panel {
+    width: min(450px, 90vw);
+
+    padding: 40px;
+
+    border: 2px solid #ffd966;
+    border-radius: 20px;
+
+    background-color: #172331;
+    color: white;
+
+    text-align: center;
+
+    box-shadow: 0 0 30px
+        rgba(255, 217, 102, 0.25);
+}
+
+.clear-panel h1 {
+    color: #ffd966;
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.clear-panel h2 {
+    color: #ffffff;
+    font-size: 23px;
+    margin-bottom: 20px;
+}
+
+.clear-panel p {
+    margin: 12px 0;
+    line-height: 1.6;
+}
+
+/* 클리어 기록 */
+.clear-record {
+    margin: 25px 0;
+    padding: 15px;
+
+    border-radius: 10px;
+
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* 다시 시작 버튼 */
+#restart-game {
+    padding: 14px 30px;
+
+    border: none;
+    border-radius: 8px;
+
+    background-color: #ffd966;
+    color: #222;
+
+    font-size: 17px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+#restart-game:hover {
+    background-color: #ffe9a3;
+}
+
+#open-sketch:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

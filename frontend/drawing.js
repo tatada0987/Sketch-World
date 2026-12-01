@@ -1,515 +1,210 @@
 export function initDrawing({
     onOpen,
     onClose,
-    onSubmit
+    onSubmit,
+    canOpen = () => true
 }) {
-
     // 1. HTML 요소 가져오기
-    const dialog =
-        document.getElementById('sketch-dialog');
-
-    const canvas =
-        document.getElementById('sketch-canvas');
-
+    const dialog = document.getElementById('sketch-dialog');
+    const canvas = document.getElementById('sketch-canvas');
     const ctx = canvas.getContext('2d');
+    const openButton = document.getElementById('open-sketch');
+    const closeButton = document.getElementById('close-sketch');
+    const clearButton = document.getElementById('clear-sketch');
+    const undoButton = document.getElementById('undo-sketch');
+    const submitButton = document.getElementById('submit-sketch');
+    const message = document.getElementById('sketch-message');
+    const result = document.getElementById('sketch-result');
+    const preview = document.getElementById('sketch-preview');
+    const download = document.getElementById('download-sketch');
 
-    const openButton =
-        document.getElementById('open-sketch');
-
-    const closeButton =
-        document.getElementById('close-sketch');
-
-    const clearButton =
-        document.getElementById('clear-sketch');
-
-    const undoButton =
-        document.getElementById('undo-sketch');
-
-    const submitButton =
-        document.getElementById('submit-sketch');
-
-    const message =
-        document.getElementById('sketch-message');
-
-    const result =
-        document.getElementById('sketch-result');
-
-    const preview =
-        document.getElementById('sketch-preview');
-
-    const download =
-        document.getElementById('download-sketch');
-
-    // 2. 그림 데이터 관리
+    // 2. 그림 데이터 및 상태
     const strokes = [];
-
     const BRUSH_SIZE = 8;
-
+    const koreanNames = {
+        bridge: '다리',
+        flashlight: '손전등',
+        key: '열쇠'
+    };
     let activePointer = null;
-
     let isSubmitting = false;
 
-    // 3. 이미지 변환 결과 초기화
-    function clearResult() {
-
-        result.hidden = true;
-
-        preview.removeAttribute('src');
-        download.removeAttribute('href');
-
-        message.textContent = '그림을 그려주세요.';
+    // 3. 메시지 및 결과 초기화
+    function setMessage(text, color = '#3478c4') {
+        message.textContent = text;
+        message.style.color = color;
     }
 
-    // 4. 마우스 좌표 계산
+    function clearResult() {
+        result.hidden = true;
+        preview.removeAttribute('src');
+        download.removeAttribute('href');
+        setMessage('그림을 그려주세요.');
+    }
+
+    // 4. 화면 좌표를 Canvas 좌표로 변환
     function getPosition(event) {
-
         const rect = canvas.getBoundingClientRect();
-
-        const x =
-            (event.clientX - rect.left)
-            * canvas.width / rect.width;
-
-        const y =
-            (event.clientY - rect.top)
-            * canvas.height / rect.height;
-
+        const x = (event.clientX - rect.left) * canvas.width / rect.width;
+        const y = (event.clientY - rect.top) * canvas.height / rect.height;
         return {
             x: Math.max(0, Math.min(canvas.width, x)),
             y: Math.max(0, Math.min(canvas.height, y))
         };
     }
 
-    // 5. 전체 그림 다시 그리기
+    // 5. 저장된 모든 획 다시 그리기
     function redraw() {
-
-        // 흰색 배경 생성
         ctx.fillStyle = '#ffffff';
-
-        ctx.fillRect(
-            0, 0,
-            canvas.width,
-            canvas.height
-        );
-
-        // 브러시 설정
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.strokeStyle = '#000000';
         ctx.fillStyle = '#000000';
-
         ctx.lineWidth = BRUSH_SIZE;
-
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
-        // 저장된 모든 획 그리기
         for (const stroke of strokes) {
-
-            if (stroke.length === 0) {
-                continue;
-            }
-
-            // 점 하나만 찍었을 경우
-            if (stroke.length === 1) {
-
-                ctx.beginPath();
-
-                ctx.arc(
-                    stroke[0].x,
-                    stroke[0].y,
-                    BRUSH_SIZE / 2,
-                    0,
-                    Math.PI * 2
-                );
-
-                ctx.fill();
-
-                continue;
-            }
-
-            // 선 그리기 시작
+            if (stroke.length === 0) continue;
             ctx.beginPath();
-
-            ctx.moveTo(
-                stroke[0].x,
-                stroke[0].y
-            );
-
-            // 나머지 좌표 연결
-            for (let i = 1; i < stroke.length; i++) {
-
-                ctx.lineTo(
-                    stroke[i].x,
-                    stroke[i].y
-                );
+            if (stroke.length === 1) {
+                ctx.arc(stroke[0].x, stroke[0].y,
+                    BRUSH_SIZE / 2, 0, Math.PI * 2);
+                ctx.fill();
+                continue;
             }
-
+            ctx.moveTo(stroke[0].x, stroke[0].y);
+            for (let i = 1; i < stroke.length; i++) {
+                ctx.lineTo(stroke[i].x, stroke[i].y);
+            }
             ctx.stroke();
         }
     }
 
-    // 6. 그림판 열기
+    // 6. 그림판 열기 및 닫기
     function openDrawing() {
-
-        if (dialog.open) {
-            return;
-        }
-
+        if (dialog.open || isSubmitting || !canOpen()) return;
         dialog.showModal();
-
         onOpen?.();
     }
 
-    // 7. 그림판 닫기
     function closeDrawing() {
-
+        if (!dialog.open || isSubmitting) return;
         dialog.close();
     }
-    // AI 분석 중 ESC 키로 그림판 닫기 방지
+
     dialog.addEventListener('cancel', (event) => {
-
-    if (isSubmitting) {
-
-        event.preventDefault();
-    }
+        if (isSubmitting) event.preventDefault();
     });
-    dialog.addEventListener('close', () => {
 
+    dialog.addEventListener('close', () => {
         const pointerId = activePointer;
         activePointer = null;
-
-        if (
-            pointerId !== null &&
-            canvas.hasPointerCapture(pointerId)
-        ) {
+        if (pointerId !== null && canvas.hasPointerCapture(pointerId)) {
             canvas.releasePointerCapture(pointerId);
         }
-
-        onClose?.();
+        if (!dialog.open) onClose?.();
     });
 
-    // 8. 그림 그리기 시작
+    // 7. 그림 그리기
     canvas.addEventListener('pointerdown', (event) => {
-        if (isSubmitting) {
-            return;
-        }   
-        if (
-            event.button !== 0 ||
-            activePointer !== null
-        ) {
-            return;
-        }
-
+        if (isSubmitting || event.button !== 0 || activePointer !== null) return;
         event.preventDefault();
-
         activePointer = event.pointerId;
-
         canvas.setPointerCapture(event.pointerId);
-
-        // 새로운 획 생성
-        strokes.push([
-            getPosition(event)
-        ]);
-
+        strokes.push([getPosition(event)]);
         clearResult();
-
         redraw();
     });
 
-    // 9. 그림 그리기
     canvas.addEventListener('pointermove', (event) => {
-
-        if (activePointer !== event.pointerId) {
-            return;
-        }
-
-        const currentStroke =
-            strokes[strokes.length - 1];
-
-        currentStroke.push(
-            getPosition(event)
-        );
-
+        if (isSubmitting || activePointer !== event.pointerId) return;
+        strokes[strokes.length - 1].push(getPosition(event));
         redraw();
     });
 
-    // 10. 그림 그리기 종료
     function stopDrawing(event) {
-
-        if (activePointer === event.pointerId) {
-            activePointer = null;
-        }
+        if (activePointer === event.pointerId) activePointer = null;
     }
 
-    canvas.addEventListener(
-        'pointerup', stopDrawing
-    );
+    canvas.addEventListener('pointerup', stopDrawing);
+    canvas.addEventListener('pointercancel', stopDrawing);
+    canvas.addEventListener('lostpointercapture', stopDrawing);
 
-    canvas.addEventListener(
-        'pointercancel', stopDrawing
-    );
-
-    canvas.addEventListener(
-        'lostpointercapture', stopDrawing
-    );
-
-    // 11. 그림 전체 지우기
-    // 13. 그림 제출 및 AI 인식
-submitButton.addEventListener('click', async () => {
-
-    // 그림 작성 중이거나 분석 중이면 종료
-    if (
-        activePointer !== null ||
-        isSubmitting
-    ) {
-        return;
-    }
-
-    // 빈 그림 제출 방지
-    if (strokes.length === 0) {
-
-        message.textContent =
-            '먼저 그림을 그려주세요!';
-
-        return;
-    }
-
-    // PNG 이미지 변환
-    const imageData = canvas.toDataURL(
-        'image/png'
-    );
-
-    // 기존 미리보기 및 저장 기능 유지
-    preview.src = imageData;
-
-    download.href = imageData;
-
-    result.hidden = false;
-
-    // AI 분석 시작
-    isSubmitting = true;
-
-    submitButton.disabled = true;
-    clearButton.disabled = true;
-    undoButton.disabled = true;
-    closeButton.disabled = true;
-
-    message.style.color = '#3478c4';
-
-    message.textContent =
-        'AI가 그림을 분석하고 있습니다...';
-
-    try {
-
-        // main.js를 통해 Flask 서버에 요청
-        const prediction = await onSubmit(
-            imageData
-        );
-
-        // 영어 클래스 이름을 한글로 변환
-        const koreanNames = {
-
-            bridge: '다리',
-
-            flashlight: '손전등',
-
-            key: '열쇠'
-        };
-
-        const label =
-            koreanNames[prediction.label] ||
-            prediction.label;
-
-        const confidence = (
-            prediction.confidence * 100
-        ).toFixed(2);
-
-        // AI 인식 성공
-        if (prediction.accepted) {
-
-            message.style.color = '#16a34a';
-
-            message.textContent =
-                `인식 성공: ${label} (${confidence}%)`;
-
-        } else {
-
-            // 인식값이 기준보다 낮은 경우
-            message.style.color = '#e67e22';
-
-            message.textContent =
-                `인식 실패: ${label} (${confidence}%) - 다시 그려주세요.`;
-        }
-
-    } catch (error) {
-
-        // 서버 및 AI 모델 오류 처리
-        message.style.color = '#dc2626';
-
-        message.textContent =
-            error.message ||
-            '이미지 인식 중 오류가 발생했습니다.';
-
-        console.error(error);
-
-    } finally {
-
-        // 분석 완료 후 버튼 다시 활성화
-        isSubmitting = false;
-
-        submitButton.disabled = false;
-        clearButton.disabled = false;
-        undoButton.disabled = false;
-        closeButton.disabled = false;
-    }
-});
-
-    // 12. 실행 취소
-    undoButton.addEventListener('click', () => {
-
-        if (activePointer !== null) {
-            return;
-        }
-
-        strokes.pop();
-
+    // 8. 전체 지우기 및 실행 취소
+    clearButton.addEventListener('click', () => {
+        if (isSubmitting || activePointer !== null) return;
+        strokes.length = 0;
         clearResult();
         redraw();
     });
 
-    // 13. 그림 제출 및 PNG 변환
-    // 13. 그림 제출 및 AI 인식
-submitButton.addEventListener('click', async () => {
+    undoButton.addEventListener('click', () => {
+        if (isSubmitting || activePointer !== null) return;
+        strokes.pop();
+        clearResult();
+        redraw();
+    });
 
-    // 그림 작성 중이거나 분석 중이면 종료
-    if (
-        activePointer !== null ||
-        isSubmitting
-    ) {
-        return;
+    // 9. AI 분석 중 버튼 상태 관리
+    function setSubmitting(value) {
+        isSubmitting = value;
+        for (const button of [submitButton, clearButton, undoButton, closeButton]) {
+            button.disabled = value;
+        }
     }
 
-    // 빈 그림 제출 방지
-    if (strokes.length === 0) {
-
-        message.textContent =
-            '먼저 그림을 그려주세요!';
-
-        return;
-    }
-
-    // PNG 이미지 변환
-    const imageData = canvas.toDataURL(
-        'image/png'
-    );
-
-    // 기존 미리보기 및 저장 기능 유지
-    preview.src = imageData;
-
-    download.href = imageData;
-
-    result.hidden = false;
-
-    // AI 분석 시작
-    isSubmitting = true;
-
-    submitButton.disabled = true;
-    clearButton.disabled = true;
-    undoButton.disabled = true;
-    closeButton.disabled = true;
-
-    message.style.color = '#3478c4';
-
-    message.textContent =
-        'AI가 그림을 분석하고 있습니다...';
-
-    try {
-
-        // main.js를 통해 Flask 서버에 요청
-        const prediction = await onSubmit(
-            imageData
-        );
-
-        // 영어 클래스 이름을 한글로 변환
-        const koreanNames = {
-
-            bridge: '다리',
-
-            flashlight: '손전등',
-
-            key: '열쇠'
-        };
-
-        const label =
-            koreanNames[prediction.label] ||
-            prediction.label;
-
-        const confidence = (
-            prediction.confidence * 100
-        ).toFixed(2);
-
-        // AI 인식 성공
-        if (prediction.accepted) {
-
-            message.style.color = '#16a34a';
-
-            message.textContent =
-                `인식 성공: ${label} (${confidence}%)`;
-
-        } else {
-
-            // 인식값이 기준보다 낮은 경우
-            message.style.color = '#e67e22';
-
-            message.textContent =
-                `인식 실패: ${label} (${confidence}%) - 다시 그려주세요.`;
+    // 10. 그림 제출 및 AI 인식 (한 번만 등록)
+    submitButton.addEventListener('click', async () => {
+        if (isSubmitting || activePointer !== null) return;
+        if (strokes.length === 0) {
+            setMessage('먼저 그림을 그려주세요!', '#e67e22');
+            return;
         }
 
-    } catch (error) {
+        setSubmitting(true);
+        setMessage('AI가 그림을 분석하고 있습니다...');
 
-        // 서버 및 AI 모델 오류 처리
-        message.style.color = '#dc2626';
+        try {
+            const imageData = canvas.toDataURL('image/png');
+            preview.src = imageData;
+            download.href = imageData;
+            result.hidden = false;
 
-        message.textContent =
-            error.message ||
-            '이미지 인식 중 오류가 발생했습니다.';
+            // main.js의 콜백을 통해 Flask 서버 호출 및 물체 생성
+            const prediction = await onSubmit(imageData);
+            const label = koreanNames[prediction.label] || prediction.label;
+            const confidence = (prediction.confidence * 100).toFixed(2);
 
-        console.error(error);
+            let text = prediction.accepted
+                ? `인식 성공: ${label} (${confidence}%)`
+                : `인식 실패: ${label} (${confidence}%) - 다시 그려주세요.`;
 
-    } finally {
+            // 8단계: 다리 생성 및 게임 진행 메시지 표시
+            if (prediction.gameMessage) {
+                text += ' | ' + prediction.gameMessage;
+            }
 
-        // 분석 완료 후 버튼 다시 활성화
-        isSubmitting = false;
+            setMessage(text, prediction.accepted ? '#16a34a' : '#e67e22');
+        } catch (error) {
+            setMessage(error.message || '이미지 인식 중 오류가 발생했습니다.', '#dc2626');
+            console.error(error);
+        } finally {
+            setSubmitting(false);
+        }
+    });
 
-        submitButton.disabled = false;
-        clearButton.disabled = false;
-        undoButton.disabled = false;
-        closeButton.disabled = false;
-    }
-});
+    // 11. 버튼 및 키보드 연결
+    openButton.addEventListener('click', openDrawing);
+    closeButton.addEventListener('click', closeDrawing);
 
-    // 14. 그림판 버튼 연결
-    openButton.addEventListener(
-        'click', openDrawing
-    );
-
-    closeButton.addEventListener(
-        'click', closeDrawing
-    );
-
-    // 15. E 키로 그림판 열기
     window.addEventListener('keydown', (event) => {
-
-        if (
-            event.code === 'KeyE' &&
-            !event.repeat &&
-            !dialog.open
-        ) {
-
+        if (event.code === 'KeyE' && !event.repeat && !dialog.open && canOpen()) {
             event.preventDefault();
-
             openDrawing();
         }
     });
 
-    // 16. 그림판 초기화
+    // 12. 그림판 초기화
+    clearResult();
     redraw();
 }
