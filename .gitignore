@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# Machine Learning Dataset
+training/sketch_data.npz
+training/dataset/
+
+# Python Cache
+__pycache__/
+
+# Colab / Jupyter
+.ipynb_checkpoints/
+
+# API Keys
+.env
